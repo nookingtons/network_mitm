@@ -24,12 +24,12 @@ jobs:
         run: |
           git clone https://github.com/switchbrew/libnx.git --branch master /tmp/libnx
           pushd /tmp/libnx
-          make PREFIX="ccache aarch64-none-elf-"
+          make -j$(nproc) PREFIX="ccache aarch64-none-elf-"
           make install
           popd
 
       - name: Build
-        run: make PREFIX="ccache aarch64-none-elf-"
+        run: make -j$(nproc) PREFIX="ccache aarch64-none-elf-"
 
       - name: Uploading executable out directory
         uses: actions/upload-artifact@v7
