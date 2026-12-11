@@ -1,8 +1,15 @@
-version: "3"
-
 services:
   devkit:
     image: devkitpro/devkita64:latest
     volumes:
       - ".:/code"
-    command: bash -c "dkp-pacman -Syu --noconfirm && dkp-pacman -S switch-dev switch-mbedtls switch-libjpeg-turbo libnx --noconfirm && cd /code && make"
+    command: >
+      bash -c "set -e &&
+      git config --global --add safe.directory /code &&
+      dkp-pacman -S --needed switch-dev switch-mbedtls switch-libjpeg-turbo --noconfirm &&
+      rm -rf /tmp/libnx &&
+      git clone https://github.com/switchbrew/libnx.git --branch master --depth 1 /tmp/libnx &&
+      make -j$(nproc) -C /tmp/libnx &&
+      make -C /tmp/libnx install &&
+      cd /code &&
+      make -j$(nproc)"
